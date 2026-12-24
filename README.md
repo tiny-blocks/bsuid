@@ -16,17 +16,18 @@
 
 ## Overview
 
-Models the WhatsApp
-[business-scoped user ID](https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids/)
-(BSUID) as an immutable value object. A BSUID is the identifier Meta assigns to a WhatsApp user within a business, and
-it is what a business receives when the user hides the phone number behind a username.
+Models the WhatsApp business-scoped user ID (BSUID) as an immutable value object. A BSUID is the identifier Meta assigns
+to a WhatsApp user within a business. It comes in every incoming message webhook, so the user can still be identified
+and answered when the phone number is hidden behind a username.
 
-Two formats are documented by Meta, and both are supported:
+Both formats in the
+[Meta documentation](https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids/)
+are supported:
 
-| Kind         | Format                                                              | Example                       |
-|--------------|---------------------------------------------------------------------|-------------------------------|
-| BSUID        | Country, period, 1 to 128 alphanumeric characters                   | `US.13491208655302741918`     |
-| Parent BSUID | Country, period, `ENT`, period, 1 to 128 alphanumeric characters    | `US.ENT.11815799212886844830` |
+| Kind         | Format                                                           | Example                       |
+|--------------|------------------------------------------------------------------|-------------------------------|
+| BSUID        | Country, period, 1 to 128 alphanumeric characters                | `US.13491208655302741918`     |
+| Parent BSUID | Country, period, `ENT`, period, 1 to 128 alphanumeric characters | `US.ENT.11815799212886844830` |
 
 The country is an ISO 3166-1 alpha-2 code, resolved by [tiny-blocks/country](https://github.com/tiny-blocks/country).
 Equality and hashing come from [tiny-blocks/value-object](https://github.com/tiny-blocks/value-object).
