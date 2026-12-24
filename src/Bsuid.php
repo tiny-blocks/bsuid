@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TinyBlocks\Bsuid;
+
+use TinyBlocks\Bsuid\Exceptions\InvalidBsuid;
+use TinyBlocks\Bsuid\Internal\Scope;
+use TinyBlocks\Country\Country;
+use TinyBlocks\Vo\ValueObject;
+use TinyBlocks\Vo\ValueObjectBehavior;
+
+/**
+ * Business-scoped user ID (BSUID), the identifier Meta assigns to a WhatsApp user within a business.
+ *
+ * <p>It is written as the ISO 3166-1 alpha-2 code of the user country, a period, and up to 128 alphanumeric
+ * characters (e.g. <code>US.13491208655302741918</code>). A parent BSUID carries <code>ENT</code> between the
+ * country and the identifier (e.g. <code>US.ENT.11815799212886844830</code>).</p>
+ *
+ * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids/
+ */
+final readonly class Bsuid implements ValueObject
+{
+    use ValueObjectBehavior;
+
+    private const string PATTERN = '/^(?<country>[A-Z]{2})\.(?:(?<scope>ENT)\.)?[A-Za-z0-9]{1,128}\z/';
+
+    private function __construct(private Scope $scope, private string $value, private Country $country)
+    {
+    }
+
+    /**
+     * Creates a Bsuid from its string value, ignoring surrounding whitespace.
+     *
+     * @param string $value The BSUID as delivered by Meta (e.g. 'US.13491208655302741918').
+     * @return Bsuid The created Bsuid.
+     * @throws InvalidBsuid If the value is malformed or its country is not an ISO 3166-1 alpha-2 code.
+     */
+    public static function from(string $value): Bsuid
+    {
+        $identifier = trim($value);
+
+        if (preg_match(self::PATTERN, $identifier, $segments) !== 1) {
+            throw new InvalidBsuid();
+        }
+
+        $country = Country::tryFromString(code: $segments['country']);
+
+        if (is_null($country)) {
+            throw new InvalidBsuid();
+        }
+
+        return new Bsuid(scope: Scope::from(($segments['scope'] ?? '')), value: $identifier, country: $country);
+    }
+
+    /**
+     * Creates a Bsuid from its string value, or null when the value is not a BSUID.
+     *
+     * @param string $value The BSUID as delivered by Meta (e.g. 'US.13491208655302741918').
+     * @return Bsuid|null The created Bsuid, or null when the value is not a BSUID.
+     */
+    public static function tryFrom(string $value): ?Bsuid
+    {
+        try {
+            return Bsuid::from(value: $value);
+        } catch (InvalidBsuid) {
+            return null;
+        }
+    }
+
+    /**
+     * Returns the country of the user.
+     *
+     * @return Country The country the BSUID is prefixed with.
+     */
+    public function country(): Country
+    {
+        return $this->country;
+    }
+
+    /**
+     * Tells whether this is a parent BSUID, shared by every business portfolio enrolled in the same account.
+     *
+     * @return bool True for a parent BSUID, false for a BSUID scoped to a single business portfolio.
+     */
+    public function isParent(): bool
+    {
+        return $this->scope->isParentAccount();
+    }
+
+    /**
+     * Returns the Bsuid as the entire string value, the only form the Meta API accepts.
+     *
+     * @return string The country code, the period, and every character after it.
+     */
+    public function toString(): string
+    {
+        return $this->value;
+    }
+}
