@@ -137,9 +137,11 @@ so the same person has a different BSUID in each portfolio.
 Because it means nothing on its own. Meta requires the entire value in API requests, and a request fails when the
 country code, the period, or any character is omitted or changed.
 
-### 03. Why does the exception message not show the rejected value?
+### 03. Why does the exception not show the rejected value?
 
-A BSUID identifies a person, and exception messages usually end up in logs.
+A BSUID identifies a person, and exceptions usually end up in logs. The message is fixed, and every parameter that
+receives the value is marked with `#[SensitiveParameter]`, so the value is also absent from the stack trace of the
+library. The frames of the calling code are outside its control.
 
 ### 04. What happens if Meta adds a new format?
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TinyBlocks\Bsuid;
 
+use SensitiveParameter;
 use TinyBlocks\Bsuid\Exceptions\InvalidBsuid;
 use TinyBlocks\Bsuid\Internal\Scope;
 use TinyBlocks\Country\Country;
@@ -25,8 +26,11 @@ final readonly class Bsuid implements ValueObject
 
     private const string PATTERN = '/^(?<country>[A-Z]{2})\.(?:(?<scope>ENT)\.)?[A-Za-z0-9]{1,128}\z/';
 
-    private function __construct(private Scope $scope, private string $value, private Country $country)
-    {
+    private function __construct(
+        private Scope $scope,
+        #[SensitiveParameter] private string $value,
+        private Country $country
+    ) {
     }
 
     /**
@@ -36,7 +40,7 @@ final readonly class Bsuid implements ValueObject
      * @return Bsuid The created Bsuid.
      * @throws InvalidBsuid If the value is malformed or its country is not an ISO 3166-1 alpha-2 code.
      */
-    public static function from(string $value): Bsuid
+    public static function from(#[SensitiveParameter] string $value): Bsuid
     {
         $identifier = trim($value);
 
@@ -59,7 +63,7 @@ final readonly class Bsuid implements ValueObject
      * @param string $value The BSUID as delivered by Meta (e.g. 'US.13491208655302741918').
      * @return Bsuid|null The created Bsuid, or null when the value is not a BSUID.
      */
-    public static function tryFrom(string $value): ?Bsuid
+    public static function tryFrom(#[SensitiveParameter] string $value): ?Bsuid
     {
         try {
             return Bsuid::from(value: $value);

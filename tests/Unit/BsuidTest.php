@@ -12,6 +12,12 @@ use TinyBlocks\Country\Alpha2Code;
 
 final class BsuidTest extends TestCase
 {
+    protected function tearDown(): void
+    {
+        ini_restore('zend.exception_ignore_args');
+        ini_restore('zend.exception_string_param_max_len');
+    }
+
     #[DataProvider('validValuesDataProvider')]
     public function testFromWhenValueIsValidThenItIsPreserved(string $value): void
     {
@@ -95,6 +101,23 @@ final class BsuidTest extends TestCase
 
         /** @And they share the same hash */
         self::assertSame($bsuid->hashCode(), $received->hashCode());
+    }
+
+    public function testFromWhenValueIsInvalidThenTraceOmitsTheValue(): void
+    {
+        /** @Given stack traces that carry the arguments of every call */
+        ini_set('zend.exception_ignore_args', '0');
+
+        /** @And that show each argument in full */
+        ini_set('zend.exception_string_param_max_len', '64');
+
+        try {
+            /** @When creating a Bsuid from an invalid value */
+            Bsuid::from(value: 'ZZ.13491208655302741918');
+        } catch (InvalidBsuid $exception) {
+            /** @Then neither the message nor the stack trace carries the value */
+            self::assertStringNotContainsString('13491208655302741918', (string)$exception);
+        }
     }
 
     #[DataProvider('countriesDataProvider')]
