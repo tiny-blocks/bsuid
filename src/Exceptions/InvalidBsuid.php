@@ -9,8 +9,8 @@ use InvalidArgumentException;
 /**
  * Raised when a value is not a business-scoped user ID.
  *
- * <p>The message never carries the rejected value, because a BSUID identifies a person and an exception
- * message usually ends up in a log.</p>
+ * <p>Neither the message nor the frames of this library in the stack trace carry the rejected value, because a
+ * BSUID identifies a person and an exception usually ends up in a log.</p>
  */
 final class InvalidBsuid extends InvalidArgumentException
 {
