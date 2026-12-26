@@ -24,7 +24,8 @@
     },
     "require": {
         "php": "^8.5",
-        "tiny-blocks/country": "^5.1",
+        "tiny-blocks/country": "^5.2",
+        "tiny-blocks/mapper": "^3.3",
         "tiny-blocks/value-object": "^5.0"
     },
     "require-dev": {

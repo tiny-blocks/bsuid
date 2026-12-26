@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace TinyBlocks\Bsuid;
 
+use JsonSerializable;
 use SensitiveParameter;
 use TinyBlocks\Bsuid\Exceptions\InvalidBsuid;
 use TinyBlocks\Bsuid\Internal\Scope;
 use TinyBlocks\Country\Country;
+use TinyBlocks\Mapper\ScalarCodec;
 use TinyBlocks\Vo\ValueObject;
 use TinyBlocks\Vo\ValueObjectBehavior;
 
@@ -20,7 +22,8 @@ use TinyBlocks\Vo\ValueObjectBehavior;
  *
  * @see https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids/
  */
-final readonly class Bsuid implements ValueObject
+#[ScalarCodec(decode: 'from', encode: 'toString')]
+final readonly class Bsuid implements ValueObject, JsonSerializable
 {
     use ValueObjectBehavior;
 
@@ -98,6 +101,16 @@ final readonly class Bsuid implements ValueObject
      * @return string The country code, the period, and every character after it.
      */
     public function toString(): string
+    {
+        return $this->value;
+    }
+
+    /**
+     * Returns the Bsuid as a JSON string, the text the mapper writes for one that another object holds.
+     *
+     * @return string The entire string value, as in {@see Bsuid::toString()}.
+     */
+    public function jsonSerialize(): string
     {
         return $this->value;
     }
