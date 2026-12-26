@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use TinyBlocks\Bsuid\Bsuid;
 use TinyBlocks\Bsuid\Exceptions\InvalidBsuid;
 use TinyBlocks\Country\Alpha2Code;
+use TinyBlocks\Mapper\Mapper;
 
 final class BsuidTest extends TestCase
 {
@@ -156,6 +157,53 @@ final class BsuidTest extends TestCase
 
         /** @Then the surrounding whitespace is gone */
         self::assertSame('US.13491208655302741918', $bsuid->toString());
+    }
+
+    public function testToObjectWhenMapperReadsAnInvalidTextThenInvalidBsuid(): void
+    {
+        /** @Given the row of a message whose sender is not a BSUID */
+        $row = ['text' => 'Hello', 'sender' => 'US'];
+
+        /** @Then an exception indicating an invalid BSUID should be thrown */
+        $this->expectException(InvalidBsuid::class);
+
+        /** @When the mapper reads the row */
+        Mapper::create()->toObject(type: Message::class, source: $row);
+    }
+
+    #[DataProvider('validValuesDataProvider')]
+    public function testJsonEncodeWhenBsuidIsGivenThenItIsTheTextTheMapperWrites(string $value): void
+    {
+        /** @Given a message sent by a user */
+        $message = new Message(text: 'Hello', sender: Bsuid::from(value: $value));
+
+        /** @And the JSON its receiver expects */
+        $template = '{"text":"Hello","sender":"%s"}';
+
+        /** @When encoding it as JSON */
+        $json = json_encode($message);
+
+        /** @Then the user is the entire value */
+        self::assertSame(sprintf($template, $value), $json);
+
+        /** @And the mapper writes the same */
+        self::assertSame($json, Mapper::create()->toJson(source: $message));
+    }
+
+    #[DataProvider('validValuesDataProvider')]
+    public function testToObjectWhenMapperReadsTheTextItWritesThenTheBsuidIsTheSame(string $value): void
+    {
+        /** @Given a message sent by a user */
+        $message = new Message(text: 'Hello', sender: Bsuid::from(value: $value));
+
+        /** @When the mapper reads the message it wrote */
+        $read = Mapper::create()->toObject(
+            type: Message::class,
+            source: Mapper::create()->toJson(source: $message)
+        );
+
+        /** @Then the user is the same */
+        self::assertTrue($message->sender->equals(other: $read->sender));
     }
 
     public static function scopesDataProvider(): array

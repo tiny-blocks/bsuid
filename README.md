@@ -10,6 +10,7 @@
     + [Country](#country)
     + [Parent BSUID](#parent-bsuid)
     + [Comparing](#comparing)
+    + [JSON](#json)
 * [FAQ](#faq)
 * [License](#license)
 * [Contributing](#contributing)
@@ -122,6 +123,47 @@ $bsuid = Bsuid::from(value: 'US.13491208655302741918');
 
 $bsuid->equals(other: Bsuid::from(value: 'US.13491208655302741918'));     # true
 $bsuid->equals(other: Bsuid::from(value: 'US.ENT.13491208655302741918')); # false
+```
+
+### JSON
+
+`json_encode` writes a BSUID as its entire value, and [tiny-blocks/mapper](https://github.com/tiny-blocks/mapper) writes
+the same text for one that another object holds. The mapper reads the text back through `from`, so an invalid one throws
+`InvalidBsuid`.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use TinyBlocks\Bsuid\Bsuid;
+
+json_encode(['sender' => Bsuid::from(value: 'US.13491208655302741918')]);
+# {"sender":"US.13491208655302741918"}
+```
+
+Version `1.0` let the mapper write an object with the entries `scope`, `value`, and `country`. To read what it wrote,
+register a codec that accepts both forms.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use TinyBlocks\Bsuid\Bsuid;
+use TinyBlocks\Mapper\Codec;
+use TinyBlocks\Mapper\Mapper;
+
+$mapper = Mapper::create()->withMapping(type: Bsuid::class, mapping: Codec::from(
+    decode: static fn(array|string $source): Bsuid => Bsuid::from(
+        value: is_array($source) ? $source['value'] : $source
+    ),
+    encode: static fn(Bsuid $bsuid): string => $bsuid->toString()
+));
+
+$written = ['scope' => '', 'value' => 'US.13491208655302741918', 'country' => 'US'];
+
+$mapper->toObject(type: Bsuid::class, source: $written)->toString(); # US.13491208655302741918
 ```
 
 ## FAQ
