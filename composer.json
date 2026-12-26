@@ -4,11 +4,14 @@
     "license": "MIT",
     "type": "library",
     "keywords": [
+        "php",
         "bsuid",
         "whatsapp",
         "iso-3166-1",
+        "open-source",
         "tiny-blocks",
         "value-object",
+        "whatsapp-business",
         "business-scoped-user-id"
     ],
     "authors": [
