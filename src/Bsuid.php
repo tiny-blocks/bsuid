@@ -8,6 +8,7 @@ use JsonSerializable;
 use SensitiveParameter;
 use TinyBlocks\Bsuid\Exceptions\InvalidBsuid;
 use TinyBlocks\Bsuid\Internal\Scope;
+use TinyBlocks\Country\Alpha2Code;
 use TinyBlocks\Country\Country;
 use TinyBlocks\Mapper\ScalarCodec;
 use TinyBlocks\Vo\ValueObject;
@@ -41,23 +42,12 @@ final readonly class Bsuid implements ValueObject, JsonSerializable
      *
      * @param string $value The BSUID as delivered by Meta (e.g. 'US.13491208655302741918').
      * @return Bsuid The created Bsuid.
-     * @throws InvalidBsuid If the value is malformed or its country is not an ISO 3166-1 alpha-2 code.
+     * @throws InvalidBsuid If the value is malformed, or its country code is not one of ISO 3166-1, which has none for
+     *                      Kosovo (<code>XK</code>).
      */
     public static function from(#[SensitiveParameter] string $value): Bsuid
     {
-        $identifier = trim($value);
-
-        if (preg_match(self::PATTERN, $identifier, $segments) !== 1) {
-            throw new InvalidBsuid();
-        }
-
-        $country = Country::tryFromString(code: $segments['country']);
-
-        if (is_null($country)) {
-            throw new InvalidBsuid();
-        }
-
-        return new Bsuid(scope: Scope::from(($segments['scope'] ?? '')), value: $identifier, country: $country);
+        return (Bsuid::tryFrom(value: $value) ?? throw new InvalidBsuid());
     }
 
     /**
@@ -68,11 +58,19 @@ final readonly class Bsuid implements ValueObject, JsonSerializable
      */
     public static function tryFrom(#[SensitiveParameter] string $value): ?Bsuid
     {
-        try {
-            return Bsuid::from(value: $value);
-        } catch (InvalidBsuid) {
+        $identifier = trim($value);
+
+        if (preg_match(self::PATTERN, $identifier, $segments) !== 1) {
             return null;
         }
+
+        $country = Alpha2Code::tryFrom($segments['country']);
+
+        return is_null($country) ? null : new Bsuid(
+            scope: Scope::from(($segments['scope'] ?? '')),
+            value: $identifier,
+            country: Country::from(code: $country)
+        );
     }
 
     /**

@@ -72,9 +72,10 @@ Creates a `Bsuid` from its text. Surrounding whitespace is ignored.
 Bsuid::from(value: ' US.13491208655302741918 ')->toString(); # US.13491208655302741918
 ```
 
-Raises `TinyBlocks\Bsuid\Exceptions\InvalidBsuid` when the value has neither of the two formats, or its country does not
-exist. A BSUID identifies a person, so the rejected value is absent from the exception message and from the frames of
-this library in the stack trace. The frames of the calling code may still show it.
+Raises `TinyBlocks\Bsuid\Exceptions\InvalidBsuid` when the value has neither of the two formats, or its country code is
+not one of ISO 3166-1, which has none for Kosovo (`XK`). A BSUID identifies a person, so the rejected value is absent
+from the exception message and from the frames of this library in the stack trace. The frames of the calling code may
+still show it.
 
 #### tryFrom
 
