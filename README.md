@@ -16,6 +16,7 @@
         - [hashCode](#hashcode)
     + [Converting](#converting)
         - [toString](#tostring)
+        - [toJson](#tojson)
         - [JSON](#json)
 * [FAQ](#faq)
 * [License](#license)
@@ -138,6 +139,14 @@ Returns the entire text, the one to store and to send to the Meta API.
 
 ```php
 Bsuid::from(value: 'US.13491208655302741918')->toString(); # US.13491208655302741918
+```
+
+#### toJson
+
+Returns the text between quotes, as `json_encode` writes it.
+
+```php
+Bsuid::from(value: 'US.13491208655302741918')->toJson(); # "US.13491208655302741918"
 ```
 
 #### JSON
