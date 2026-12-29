@@ -2,8 +2,6 @@
 
 [![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/tiny-blocks/bsuid/blob/main/LICENSE)
 
-Documentation: [tiny-blocks.github.io/bsuid](https://tiny-blocks.github.io/bsuid/)
-
 * [Overview](#overview)
 * [Installation](#installation)
 * [How to use](#how-to-use)
@@ -38,6 +36,8 @@ are supported. The country is an ISO 3166-1 alpha-2 code.
 |--------------|------------------------------------------------------------------|-------------------------------|
 | BSUID        | Country, period, 1 to 128 alphanumeric characters                | `US.13491208655302741918`     |
 | Parent BSUID | Country, period, `ENT`, period, 1 to 128 alphanumeric characters | `US.ENT.11815799212886844830` |
+
+Documentation: [tiny-blocks.github.io/bsuid](https://tiny-blocks.github.io/bsuid/)
 
 ## Installation
 
