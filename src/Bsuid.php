@@ -7,6 +7,7 @@ namespace TinyBlocks\Bsuid;
 use JsonSerializable;
 use SensitiveParameter;
 use TinyBlocks\Bsuid\Exceptions\InvalidBsuid;
+use TinyBlocks\Bsuid\Internal\JsonBehavior;
 use TinyBlocks\Bsuid\Internal\Scope;
 use TinyBlocks\Country\Alpha2Code;
 use TinyBlocks\Country\Country;
@@ -26,6 +27,7 @@ use TinyBlocks\Vo\ValueObjectBehavior;
 #[ScalarCodec(decode: 'from', encode: 'toString')]
 final readonly class Bsuid implements ValueObject, JsonSerializable
 {
+    use JsonBehavior;
     use ValueObjectBehavior;
 
     private const string PATTERN = '/^(?<country>[A-Z]{2})\.(?:(?<scope>ENT)\.)?[A-Za-z0-9]{1,128}\z/';
@@ -74,6 +76,16 @@ final readonly class Bsuid implements ValueObject, JsonSerializable
     }
 
     /**
+     * Returns the Bsuid as JSON, the form <code>json_encode</code> and the mapper write.
+     *
+     * @return string The entire text, quotes included.
+     */
+    public function toJson(): string
+    {
+        return json_encode($this->value, JSON_THROW_ON_ERROR);
+    }
+
+    /**
      * Returns the country of the user.
      *
      * @return Country The country the BSUID is prefixed with.
@@ -99,16 +111,6 @@ final readonly class Bsuid implements ValueObject, JsonSerializable
      * @return string The country code, the period, and every character after it.
      */
     public function toString(): string
-    {
-        return $this->value;
-    }
-
-    /**
-     * Returns the Bsuid as a JSON string, the text the mapper writes for one that another object holds.
-     *
-     * @return string The entire string value, as in {@see Bsuid::toString()}.
-     */
-    public function jsonSerialize(): string
     {
         return $this->value;
     }

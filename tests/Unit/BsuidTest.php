@@ -46,6 +46,23 @@ final class BsuidTest extends TestCase
         Bsuid::from(value: $value);
     }
 
+    #[DataProvider('validValuesDataProvider')]
+    public function testToJsonThenGivesTheTextJsonEncodeWrites(string $value): void
+    {
+        /** @Given a BSUID */
+        $bsuid = Bsuid::from(value: $value);
+
+        /** @When converting it to JSON */
+        $json = $bsuid->toJson();
+
+        /** @Then it is its text between quotes */
+        $template = '"%s"';
+        self::assertSame(sprintf($template, $value), $json);
+
+        /** @And json_encode writes the same */
+        self::assertSame(json_encode($bsuid), $json);
+    }
+
     #[DataProvider('invalidValuesDataProvider')]
     public function testTryFromWhenValueIsInvalidThenReturnsNull(string $value): void
     {
