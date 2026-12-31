@@ -5,28 +5,16 @@
 * [Overview](#overview)
 * [Installation](#installation)
 * [How to use](#how-to-use)
-    + [Creating](#creating)
-        - [from](#from)
-        - [tryFrom](#tryfrom)
-    + [Reading](#reading)
-        - [country](#country)
-        - [isParent](#isparent)
-    + [Comparing](#comparing)
-        - [equals](#equals)
-        - [hashCode](#hashcode)
-    + [Converting](#converting)
-        - [toString](#tostring)
-        - [toJson](#tojson)
-        - [JSON](#json)
+    + [Bsuid](#bsuid-1)
 * [FAQ](#faq)
 * [License](#license)
 * [Contributing](#contributing)
 
 ## Overview
 
-An immutable value object for the WhatsApp business-scoped user ID (BSUID), the identifier Meta assigns to a WhatsApp
-user within a business. It comes in every incoming message webhook, so the user can be identified and answered even when
-the phone number is hidden behind a username.
+[Bsuid](https://tiny-blocks.github.io/bsuid/) models the WhatsApp business-scoped user ID (BSUID), the identifier Meta
+assigns to a WhatsApp user within a business, as an immutable value object. It comes in every incoming message webhook,
+so the user can be identified and answered even when the phone number is hidden behind a username.
 
 Both formats of the
 [Meta documentation](https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids/)
@@ -36,8 +24,6 @@ are supported. The country is an ISO 3166-1 alpha-2 code.
 |--------------|------------------------------------------------------------------|-------------------------------|
 | BSUID        | Country, period, 1 to 128 alphanumeric characters                | `US.13491208655302741918`     |
 | Parent BSUID | Country, period, `ENT`, period, 1 to 128 alphanumeric characters | `US.ENT.11815799212886844830` |
-
-Documentation: [tiny-blocks.github.io/bsuid](https://tiny-blocks.github.io/bsuid/)
 
 ## Installation
 
@@ -65,96 +51,15 @@ $bsuid->toString();        # BR.13491208655302741918
 
 The short examples below use the same imports.
 
-### Creating
+The exceptions are in `TinyBlocks\Bsuid\Exceptions`.
 
-#### from
+### Bsuid
 
-Creates a `Bsuid` from its text. Surrounding whitespace is ignored.
+A valid BSUID, of either format. It is a `ValueObject` of
+[tiny-blocks/value-object](https://github.com/tiny-blocks/value-object).
 
-```php
-Bsuid::from(value: ' US.13491208655302741918 ')->toString(); # US.13491208655302741918
-```
-
-Raises `TinyBlocks\Bsuid\Exceptions\InvalidBsuid` when the value has neither of the two formats, or its country code is
-not one of ISO 3166-1, which has none for Kosovo (`XK`). A BSUID identifies a person, so the rejected value is absent
-from the exception message and from the frames of this library in the stack trace. The frames of the calling code may
-still show it.
-
-#### tryFrom
-
-Does the same as [from](#from), and returns `null` when the value is not a BSUID. Use it to validate input, or in a
-field that holds either a phone number or a BSUID.
-
-```php
-Bsuid::tryFrom(value: 'ZZ.13491208655302741918'); # null
-Bsuid::tryFrom(value: '+5544999999999');          # null
-```
-
-### Reading
-
-#### country
-
-Returns the country of the user, a `Country` of [tiny-blocks/country](https://github.com/tiny-blocks/country). It is
-known even when the phone number is hidden.
-
-```php
-Bsuid::from(value: 'BR.13491208655302741918')->country()->alpha2()->value; # BR
-```
-
-#### isParent
-
-Tells whether the value is a parent BSUID, shared by every business portfolio enrolled in the same parent account. Any
-other belongs to a single portfolio.
-
-```php
-Bsuid::from(value: 'US.13491208655302741918')->isParent();     # false
-Bsuid::from(value: 'US.ENT.11815799212886844830')->isParent(); # true
-```
-
-### Comparing
-
-#### equals
-
-Tells whether two BSUIDs have the same text. The comparison is case-sensitive.
-
-```php
-$bsuid = Bsuid::from(value: 'US.13491208655302741918');
-$bsuid->equals(other: Bsuid::from(value: 'US.13491208655302741918'));     # true
-$bsuid->equals(other: Bsuid::from(value: 'US.ENT.13491208655302741918')); # false
-```
-
-#### hashCode
-
-Returns the same text for equal BSUIDs. Use it as an array key. Do not store it, since it is only guaranteed to be the
-same within one process.
-
-```php
-$bsuid = Bsuid::from(value: 'US.13491208655302741918');
-$bsuid->hashCode() === Bsuid::from(value: 'US.13491208655302741918')->hashCode(); # true
-```
-
-### Converting
-
-#### toString
-
-Returns the entire text, the one to store and to send to the Meta API.
-
-```php
-Bsuid::from(value: 'US.13491208655302741918')->toString(); # US.13491208655302741918
-```
-
-#### toJson
-
-Returns the text between quotes, as `json_encode` writes it.
-
-```php
-Bsuid::from(value: 'US.13491208655302741918')->toJson(); # "US.13491208655302741918"
-```
-
-#### JSON
-
-`json_encode` writes a BSUID as its text. [tiny-blocks/mapper](https://github.com/tiny-blocks/mapper) writes the same
-text and reads it back through [from](#from).
+`json_encode` writes it as its text. [tiny-blocks/mapper](https://github.com/tiny-blocks/mapper) writes the same text
+and reads it back through [Bsuid::from](#bsuidfrom).
 
 ```php
 <?php
@@ -178,6 +83,83 @@ json_encode($message); # {"sender":"US.13491208655302741918"}
 $stored = Mapper::create()->toObject(type: Message::class, source: '{"sender":"US.13491208655302741918"}');
 
 $stored->sender->equals(other: $message->sender); # true
+```
+
+#### Bsuid::from
+
+Creates a `Bsuid` from its text. Surrounding whitespace is ignored.
+
+```php
+Bsuid::from(value: ' US.13491208655302741918 ')->toString(); # US.13491208655302741918
+```
+
+Raises `InvalidBsuid` when the value has neither of the two formats, or its country code is not one of ISO 3166-1, which
+has none for Kosovo (`XK`). A BSUID identifies a person, so the rejected value is absent from the exception message and
+from the frames of this library in the stack trace. The frames of the calling code may still show it.
+
+#### Bsuid::tryFrom
+
+Does the same as [Bsuid::from](#bsuidfrom), and returns `null` when the value is not a BSUID. Use it to validate input,
+or in a field that holds either a phone number or a BSUID.
+
+```php
+Bsuid::tryFrom(value: 'ZZ.13491208655302741918'); # null
+Bsuid::tryFrom(value: '+5544999999999');          # null
+```
+
+#### Bsuid::country
+
+Returns the country of the user, a `Country` of [tiny-blocks/country](https://github.com/tiny-blocks/country). It is
+known even when the phone number is hidden.
+
+```php
+Bsuid::from(value: 'BR.13491208655302741918')->country()->alpha2()->value; # BR
+```
+
+#### Bsuid::isParent
+
+Tells whether the value is a parent BSUID, shared by every business portfolio enrolled in the same parent account. Any
+other belongs to a single portfolio.
+
+```php
+Bsuid::from(value: 'US.13491208655302741918')->isParent();     # false
+Bsuid::from(value: 'US.ENT.11815799212886844830')->isParent(); # true
+```
+
+#### Bsuid::equals
+
+Tells whether two BSUIDs have the same text. The comparison is case-sensitive.
+
+```php
+$bsuid = Bsuid::from(value: 'US.13491208655302741918');
+$bsuid->equals(other: Bsuid::from(value: 'US.13491208655302741918'));     # true
+$bsuid->equals(other: Bsuid::from(value: 'US.ENT.13491208655302741918')); # false
+```
+
+#### Bsuid::hashCode
+
+Returns the same text for equal BSUIDs. Use it as an array key. Do not store it, since it is only guaranteed to be the
+same within one process.
+
+```php
+$bsuid = Bsuid::from(value: 'US.13491208655302741918');
+$bsuid->hashCode() === Bsuid::from(value: 'US.13491208655302741918')->hashCode(); # true
+```
+
+#### Bsuid::toString
+
+Returns the entire text, the one to store and to send to the Meta API.
+
+```php
+Bsuid::from(value: 'US.13491208655302741918')->toString(); # US.13491208655302741918
+```
+
+#### Bsuid::toJson
+
+Returns the text between quotes, as `json_encode` writes it.
+
+```php
+Bsuid::from(value: 'US.13491208655302741918')->toJson(); # "US.13491208655302741918"
 ```
 
 ## FAQ
